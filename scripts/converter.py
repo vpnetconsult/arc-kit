@@ -224,6 +224,7 @@ PLUGIN_SOURCES = [
     "arckit-us",
     "arckit-uk-finance",
     "arckit-uk-nhs",
+    "arckit-my",
     "arckit-claude",  # core last
 ]
 

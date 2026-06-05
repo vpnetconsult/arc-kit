@@ -50,6 +50,25 @@
       "category": "productivity"
     },
     {
+      "name": "arckit-my",
+      "source": "./arckit-my",
+      "description": "Malaysia Federal Overlay — 12 commands for MyDIGITAL, Arahan Keselamatan classification, PDPA, MyGovCloud residency, MyDigital ID, MyGDX, digital records, NACSA NCII, AI governance, MyGovEA, ePerolehan, digital service",
+      "version": "5.11.0",
+      "author": {
+        "name": "Vpnet Cloud Solutions"
+      },
+      "homepage": "https://github.com/tractorjuice/arc-kit",
+      "repository": "https://github.com/tractorjuice/arc-kit",
+      "license": "MIT",
+      "keywords": [
+        "architecture",
+        "governance",
+        "malaysia",
+        "compliance"
+      ],
+      "category": "productivity"
+    },
+    {
       "name": "arckit-fr",
       "source": "./arckit-fr",
       "description": "French Public Sector Overlay — 12 commands for DINUM, ANSSI, RGPD/CNIL, EBIOS, PSSI, SecNumCloud",

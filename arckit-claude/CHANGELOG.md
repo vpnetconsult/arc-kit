@@ -5,6 +5,12 @@ All notable changes to the ArcKit Claude Code plugin will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Registry support for the Malaysia Federal Overlay** (`arckit-my`). `config/doc-types.mjs` registers 12 `MY`-regime doc-types — `MYDIG`, `MYCLAS`, `PDPA`, `MCRES`, `MYDID`, `MGDX`, `MYREC`, `NCII`, `AIGE`, `MGEA`, `EPRO`, `MYDSS` (`PDPA`/`NCII`/`AIGE` flagged `HIGH` severity) — and adds the `MY` regime (`Malaysia`) to `REGIMES` / `REGIME_LABELS` in canonical community-alphabetical order. `commands/pages.md` registers all 12 in the `/arckit:pages` artefact allow-list. The 12 `my-*` commands, their templates, the `my-federal` recipe, and the citation register ship in the `arckit-my` community overlay plugin (depends on `arckit` core; authored by Vpnet Cloud Solutions). `MY`-regime artefacts now group correctly in `/arckit:navigator` and `/arckit:graph-report`, and are recognised by the documentation site.
+
 ## [5.11.0] — 2026-06-05
 
 ### Added

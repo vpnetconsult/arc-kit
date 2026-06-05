@@ -1,0 +1,218 @@
+# ArcKit build recipe — Malaysia Federal (public-sector baseline)
+#
+# Scope: Malaysian federal / public-sector projects. Produces the Malaysia
+# overlay artefacts (MyDIGITAL alignment, Arahan Keselamatan classification,
+# PDPA, MyGovCloud residency, MyDigital ID, MyGDX data sharing, National
+# Archives digital records, NACSA NCII SoA, AIGE AI governance, MyGovEA
+# alignment, ePerolehan procurement, rakyat-centric service review) plus the
+# core ArcKit architecture-governance suite.
+#
+# Community-contributed (Vpnet Cloud Solutions). Decision-support only — not
+# legal advice; validate with qualified Malaysian counsel and the relevant
+# regulator (JPDP, NACSA, JDN, MOF).
+
+recipe: my-federal
+schema_version: 1
+description: >
+  Malaysia Federal — full public-sector governance suite. Includes all 12
+  Malaysia community commands plus the core ArcKit governance artefacts,
+  tailored for Malaysian public-sector entities.
+
+defaults:
+  version: "1.0"
+
+optional_targets:
+  AIP:
+    description: AI Playbook (universal reference, useful where AI is in scope)
+    default: true
+  ATRS:
+    description: Algorithmic Transparency Recording Standard (recommended for higher-risk AI)
+    default: false
+
+post_build_hooks:
+  - skill: arckit:health
+    args: ""
+  - skill: arckit:pages
+    args: ""
+
+targets:
+
+  # --- Foundation --------------------------------------------------------
+  - id: PRIN
+    skill: arckit:principles
+    args: ""
+    output: { project: "000-global", type: PRIN }
+    deps: []
+
+  - id: REQ
+    skill: arckit:requirements
+    args: "{NAME}"
+    output: { project: "{P}-{NAME}", type: REQ }
+    deps: [PRIN]
+
+  - id: STKE
+    skill: arckit:stakeholders
+    args: "{NAME}"
+    output: { project: "{P}-{NAME}", type: STKE }
+    deps: [PRIN]
+
+  # --- National alignment (early — informs everything downstream) --------
+  - id: MY_MYDIGITAL
+    skill: arckit:my-mydigital
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: MYDIG }
+    deps: [PRIN, REQ]
+
+  # --- Data classification & privacy -------------------------------------
+  - id: MY_CLASSIFICATION
+    skill: arckit:my-classification
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: MYCLAS }
+    deps: [REQ, MY_MYDIGITAL]
+
+  - id: MY_PDPA
+    skill: arckit:my-pdpa
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: PDPA }
+    deps: [REQ, MY_CLASSIFICATION]
+
+  - id: MY_DATA_SHARING
+    skill: arckit:my-data-sharing
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: MGDX }
+    deps: [MY_CLASSIFICATION, MY_PDPA]
+
+  - id: MY_DIGITAL_RECORDS
+    skill: arckit:my-digital-records
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: MYREC }
+    deps: [REQ, MY_CLASSIFICATION]
+
+  # --- Cloud residency + identity ----------------------------------------
+  - id: MY_CLOUD_FIRST
+    skill: arckit:my-cloud-first
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: MCRES }
+    deps: [MY_CLASSIFICATION]
+
+  - id: MY_DIGITAL_ID
+    skill: arckit:my-digital-id
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: MYDID }
+    deps: [REQ, MY_MYDIGITAL]
+
+  # --- EA alignment ------------------------------------------------------
+  - id: MY_MYGOVEA
+    skill: arckit:my-mygovea
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: MGEA }
+    deps: [REQ, MY_CLASSIFICATION]
+
+  # --- ADRs --------------------------------------------------------------
+  - id: ADR-001
+    skill: arckit:adr
+    topic: "Cloud platform and MyGovCloud placement (PDSA private / public CSP / hybrid)"
+    args: "{P} {TOPIC}"
+    output: { project: "{P}-{NAME}", type: ADR, subfolder: decisions, multi_instance: true }
+    deps: [PRIN, REQ, MY_CLOUD_FIRST]
+
+  - id: ADR-002
+    skill: arckit:adr
+    topic: "Identity — MyDigital ID integration and assurance level"
+    args: "{P} {TOPIC}"
+    output: { project: "{P}-{NAME}", type: ADR, subfolder: decisions, multi_instance: true }
+    deps: [PRIN, REQ, MY_DIGITAL_ID]
+
+  - id: ADR-003
+    skill: arckit:adr
+    topic: "Data residency per Arahan Keselamatan classification level"
+    args: "{P} {TOPIC}"
+    output: { project: "{P}-{NAME}", type: ADR, subfolder: decisions, multi_instance: true }
+    deps: [PRIN, REQ, MY_CLASSIFICATION, MY_CLOUD_FIRST]
+
+  # --- Strategy + risk + assurance ---------------------------------------
+  - id: STRATEGY
+    skill: arckit:strategy
+    args: ""
+    output: { project: "000-global", type: STRAT }
+    deps: [PRIN, STKE, MY_MYDIGITAL]
+
+  - id: RISK
+    skill: arckit:risk
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: RISK }
+    deps: [REQ, STKE, "ADR-*", PRIN]
+
+  - id: HLD
+    skill: arckit:hld-review
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: HLD }
+    deps: [REQ, "ADR-*", PRIN, MY_MYGOVEA]
+
+  - id: SOBC
+    skill: arckit:sobc
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: SOBC }
+    deps: [REQ, STKE, RISK]
+
+  - id: SBD
+    skill: arckit:secure
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: SBD }
+    deps: [RISK, REQ, "ADR-*"]
+
+  - id: DPIA
+    skill: arckit:dpia
+    args: "{P} scope=full-system"
+    output: { project: "{P}-{NAME}", type: DPIA }
+    deps: [REQ, STKE, RISK, MY_PDPA]
+
+  # --- Cyber: NACSA NCII Statement of Applicability ----------------------
+  - id: MY_CYBER
+    skill: arckit:my-cyber-security
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: NCII }
+    deps: [REQ, "ADR-*", RISK, SBD, MY_CLASSIFICATION]
+
+  # --- AI governance (where AI is in scope) ------------------------------
+  - id: MY_AI_GOVERNANCE
+    skill: arckit:my-ai-governance
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: AIGE }
+    deps: [REQ, "ADR-*", RISK, MY_MYDIGITAL]
+
+  - id: AIP
+    skill: arckit:ai-playbook
+    args: "{P} ai-mode=auto-detect-from-REQ-FRs"
+    output: { project: "{P}-{NAME}", type: AIP }
+    deps: [DPIA, RISK, REQ, MY_AI_GOVERNANCE]
+
+  # --- Operational + procurement + service -------------------------------
+  - id: OPS
+    skill: arckit:operationalize
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: OPS }
+    deps: [HLD, RISK, MY_CYBER]
+
+  - id: MY_PROCUREMENT
+    skill: arckit:my-procurement
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: EPRO }
+    deps: [STRATEGY, RISK, "ADR-*", MY_MYDIGITAL]
+
+  - id: MY_DIGITAL_SERVICE
+    skill: arckit:my-digital-service
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: MYDSS }
+    deps: [REQ, STKE, OPS, MY_DIGITAL_ID]
+
+  # --- Cross-cutting last ------------------------------------------------
+  - id: TRACE
+    skill: arckit:traceability
+    args: "{P}"
+    output: { project: "{P}-{NAME}", type: TRACE }
+    deps:
+      [REQ, STKE, "ADR-*", RISK, HLD, DPIA, SBD,
+       MY_MYDIGITAL, MY_CLASSIFICATION, MY_PDPA, MY_DATA_SHARING,
+       MY_DIGITAL_RECORDS, MY_CLOUD_FIRST, MY_DIGITAL_ID, MY_MYGOVEA,
+       MY_CYBER, MY_AI_GOVERNANCE, OPS, MY_PROCUREMENT, MY_DIGITAL_SERVICE]

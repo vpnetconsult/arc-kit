@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "arckit-my",
+  "version": "5.11.0",
+  "defaultEnabled": false,
+  "description": "Malaysia Federal Overlay for ArcKit — 12 commands for the Malaysian public-sector baseline: MyDIGITAL alignment, Arahan Keselamatan data classification, PDPA 2010 (am. 2024), MyGovCloud / Cloud First residency, MyDigital ID, MyGDX data sharing, National Archives digital records, Cyber Security Act 2024 / NACSA NCII, National AI Governance & Ethics, MyGovEA alignment, ePerolehan procurement, and rakyat-centric digital service standard. Requires the arckit core plugin.",
+  "author": {
+    "name": "Vpnet Cloud Solutions",
+    "url": "https://vpnet.app"
+  },
+  "homepage": "https://arckit.org",
+  "repository": "https://github.com/tractorjuice/arc-kit",
+  "license": "MIT",
+  "keywords": [
+    "architecture",
+    "governance",
+    "malaysia",
+    "pdpa",
+    "nacsa",
+    "mygovea",
+    "compliance"
+  ],
+  "dependencies": [
+    {
+      "name": "arckit",
+      "version": "=5.11.0"
+    }
+  ]
+}

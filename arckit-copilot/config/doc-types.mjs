@@ -22,7 +22,7 @@
  *              Reveal.js exports). The /arckit:pages scanner enforces the
  *              extension — `ARC-001-DECK-v1.0.md` and `ARC-001-REQ-v1.0.html`
  *              are both rejected as type/extension mismatches.
- *   regime:    Optional jurisdiction tag — 'UK' | 'MOD' | 'EU' | 'FR' | 'AT' | 'UAE'.
+ *   regime:    Optional jurisdiction tag — 'UK' | 'MOD' | 'EU' | 'FR' | 'AT' | 'MY' | 'UAE'.
  *              Drives per-regime grouping in /arckit:navigator and
  *              /arckit:graph-report. Universal best-practice types (RISK, SECD,
  *              TRAC, CONF, PRIN-COMP) deliberately omit it.
@@ -141,6 +141,19 @@ export const DOC_TYPES = {
   'AICH':      { name: 'UAE AI Charter Compliance Assessment',         category: 'Compliance',  regime: 'UAE', severity: 'HIGH' },
   'AUTI':      { name: 'UAE AI Autonomy Tier Posture',                 category: 'Architecture', regime: 'UAE', severity: 'HIGH' },
   'FPRO':      { name: 'UAE Federal Procurement Strategy',             category: 'Procurement', regime: 'UAE' },
+  // Malaysia Federal Overlay (Community-contributed, maintained by Vpnet Cloud Solutions)
+  'MYDIG':     { name: 'MyDIGITAL National Priorities Alignment',      category: 'Governance',  regime: 'MY' },
+  'MYCLAS':    { name: 'Arahan Keselamatan Data Classification Register', category: 'Governance', regime: 'MY' },
+  'PDPA':      { name: 'Malaysia PDPA Compliance Assessment',          category: 'Compliance',  regime: 'MY', severity: 'HIGH' },
+  'MCRES':     { name: 'MyGovCloud / Cloud First Residency Assessment', category: 'Architecture', regime: 'MY' },
+  'MYDID':     { name: 'MyDigital ID Integration Design',              category: 'Architecture', regime: 'MY' },
+  'MGDX':      { name: 'MyGDX Government Data-Sharing Agreement',       category: 'Governance',  regime: 'MY' },
+  'MYREC':     { name: 'Malaysia Digital Records Plan',                category: 'Governance',  regime: 'MY' },
+  'NCII':      { name: 'NACSA NCII Statement of Applicability',        category: 'Compliance',  regime: 'MY', severity: 'HIGH' },
+  'AIGE':      { name: 'Malaysia AI Governance & Ethics Assessment',   category: 'Compliance',  regime: 'MY', severity: 'HIGH' },
+  'MGEA':      { name: 'MyGovEA Alignment',                            category: 'Governance',  regime: 'MY' },
+  'EPRO':      { name: 'ePerolehan Procurement Strategy',              category: 'Procurement', regime: 'MY' },
+  'MYDSS':     { name: 'Rakyat-Centric Digital Service Review',        category: 'Governance',  regime: 'MY' },
   // Canada Federal Overlay (community)
   'FITAA':     { name: 'Canada FITAA Compliance Assessment',           category: 'Compliance',   regime: 'CA' },
   'PIA':       { name: 'Canada Privacy Impact Assessment',             category: 'Compliance',   regime: 'CA' },
@@ -201,7 +214,7 @@ export const DOC_TYPES = {
 // Derived: regimes in canonical order (officially-maintained first, then community alphabetical)
 // CA + AU + US added retroactively — each shipped doc-types without REGIMES registration
 // (CA since v4.15.0, AU in v5.0.0, US in v5.1.0; see #545). REGIME_LABELS ordering matches.
-export const REGIMES = ['UK', 'MOD', 'AT', 'AU', 'CA', 'EU', 'FR', 'UAE', 'US'];
+export const REGIMES = ['UK', 'MOD', 'AT', 'AU', 'CA', 'EU', 'FR', 'MY', 'UAE', 'US'];
 
 // Human-readable regime labels
 export const REGIME_LABELS = {
@@ -212,6 +225,7 @@ export const REGIME_LABELS = {
   CA:  'Canada',
   EU:  'EU',
   FR:  'France',
+  MY:  'Malaysia',
   UAE: 'UAE',
   US:  'USA Federal',
 };

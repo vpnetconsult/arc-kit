@@ -10,16 +10,27 @@
  * Pure data — no Markdown formatting. Callers shape the output.
  */
 
-import { DOC_TYPES } from '../config/doc-types.mjs';
+import {
+  DOC_TYPES,
+  HIGH_SEVERITY_TYPES,
+  HIGH_SEVERITY_BY_REGIME,
+  REGIMES,
+} from '../config/doc-types.mjs';
 
 // ── Constants ──────────────────────────────────────────────────────────────
 
 /**
- * Doc types whose category yields HIGH severity in classifySeverity().
- * Used for "compliance readiness" scoring.
+ * HIGH-severity doc types for "compliance readiness" scoring.
+ *
+ * Re-exported from the SSoT (config/doc-types.mjs) — do NOT hard-code a copy
+ * here. A previously hard-coded list silently excluded every overlay regime
+ * (EU / FR / AT / MY / UAE), so their HIGH-severity artifacts (PDPA, NCII,
+ * AIGE, RGPD, EBIOS, PDPL, …) were never counted toward compliance readiness
+ * on the /arckit:pages dashboard. Scoring is regime-scoped via
+ * computeRegimeReadiness() below so projects are not penalised for
+ * jurisdictions they do not target.
  */
-export const HIGH_SEVERITY_TYPES = ['TCOP', 'SECD', 'SECD-MOD', 'DPIA', 'SVCASS',
-  'RISK', 'TRAC', 'CONF', 'PRIN-COMP', 'AIPB', 'ATRS', 'JSP936'];
+export { HIGH_SEVERITY_TYPES };
 
 /**
  * Essential doc types per tier — used by navigator to compute coverage and
@@ -123,6 +134,61 @@ export function tagNodeHealth(graph, baseline = new Date()) {
   return graph;
 }
 
+// ── Compliance readiness (regime-scoped) ─────────────────────────────────────
+
+/**
+ * Compute HIGH-severity "compliance readiness" for a set of present doc types,
+ * scored per regime. UNIVERSAL types are always scored; a jurisdiction regime
+ * is only scored when the project has at least one artifact tagged for it, so a
+ * project targeting one jurisdiction is not penalised for missing another's
+ * artifacts.
+ *
+ * Single source of truth shared by graph-rollups (manifest / dashboard via
+ * sync-guides) and graph-inject (graph-report pre-processor). Both previously
+ * carried separate copies of this logic, which drifted — graph-rollups kept a
+ * hard-coded 12-type list that ignored every overlay regime.
+ *
+ * @param {Set<string>|Iterable<string>} presentTypes  doc-type codes present
+ * @returns {{readiness: object, engagedRegimes: string[],
+ *            headlinePct: number, headlinePresent: number, headlineTotal: number}}
+ */
+export function computeRegimeReadiness(presentTypes) {
+  const present = presentTypes instanceof Set ? presentTypes : new Set(presentTypes);
+
+  const engagedRegimes = new Set();
+  for (const t of present) {
+    const r = DOC_TYPES[t]?.regime;
+    if (r) engagedRegimes.add(r);
+  }
+
+  const readiness = {};
+  // UNIVERSAL is always scored — these types apply regardless of jurisdiction.
+  for (const bucket of ['UNIVERSAL', ...REGIMES]) {
+    if (bucket !== 'UNIVERSAL' && !engagedRegimes.has(bucket)) continue;
+    const types = HIGH_SEVERITY_BY_REGIME[bucket] || [];
+    if (types.length === 0) continue;
+    const presentHigh = types.filter(t => present.has(t));
+    const missingHigh = types.filter(t => !present.has(t));
+    const pct = Math.round((presentHigh.length / types.length) * 100);
+    readiness[bucket] = {
+      present: presentHigh,
+      missing: missingHigh,
+      pct,
+      total: types.length,
+    };
+  }
+
+  // Headline: UNIVERSAL pct (regime-agnostic governance hygiene).
+  const universal = readiness.UNIVERSAL;
+  return {
+    readiness,
+    engagedRegimes: [...engagedRegimes],
+    headlinePct: universal?.pct ?? 0,
+    headlinePresent: universal?.present.length ?? 0,
+    headlineTotal: universal?.total ?? 0,
+  };
+}
+
 // ── Per-project rollup ─────────────────────────────────────────────────────
 
 /**
@@ -158,12 +224,14 @@ export function computeProjectRollup(projectName, graph, baseline = new Date()) 
   // Contextual artifact suggestions (only flag those NOT present)
   const contextualMissing = CONTEXTUAL_TYPES.filter(c => !presentTypes.has(c.type));
 
-  // Compliance readiness (HIGH-severity types)
-  const presentHigh = HIGH_SEVERITY_TYPES.filter(t => presentTypes.has(t));
-  const missingHigh = HIGH_SEVERITY_TYPES.filter(t => !presentTypes.has(t));
-  const compliancePct = HIGH_SEVERITY_TYPES.length === 0
-    ? 0
-    : Math.round((presentHigh.length / HIGH_SEVERITY_TYPES.length) * 100);
+  // Compliance readiness (HIGH-severity types, scored per-regime — see
+  // computeRegimeReadiness). Headline figures use the UNIVERSAL bucket so a
+  // project is not penalised for jurisdictions it does not target; per-regime
+  // detail (incl. overlay regimes like MY / EU / FR / AT / UAE) is in `byRegime`.
+  const regimeReadiness = computeRegimeReadiness(presentTypes);
+  const presentHigh = regimeReadiness.readiness.UNIVERSAL?.present ?? [];
+  const missingHigh = regimeReadiness.readiness.UNIVERSAL?.missing ?? [];
+  const compliancePct = regimeReadiness.headlinePct;
 
   // Coverage by category — counts vs total possible types per category
   const presentByCategory = {};
@@ -220,7 +288,9 @@ export function computeProjectRollup(projectName, graph, baseline = new Date()) 
       presentHigh,
       missingHigh,
       pct: compliancePct,
-      total: HIGH_SEVERITY_TYPES.length,
+      total: regimeReadiness.headlineTotal,
+      byRegime: regimeReadiness.readiness,
+      engagedRegimes: regimeReadiness.engagedRegimes,
     },
     health: { stale: staleCount, draft: draftCount, orphan: orphanCount },
     contextualSuggestions: contextualMissing.map(c => ({

@@ -29,13 +29,11 @@ One row per project:
 
 A matrix showing each project's doc-type coverage in each ArcKit category (Discovery, Planning, Architecture, Governance, Compliance, Operations, Procurement, Research, Reporting). Each cell shows `present / total (%)`.
 
-### 3. Compliance Readiness (HIGH-severity doc types)
+### 3. Compliance Readiness (HIGH-severity doc types, scored per-regime)
 
-For each project, lists which of these 12 HIGH-severity doc types are present and which are missing:
+For each project, lists which HIGH-severity doc types are present and which are missing — **scored per regime**, sourced from the single source of truth (`arckit-claude/config/doc-types.mjs`, the `severity: 'HIGH'` flag), never a hard-coded list.
 
-`TCOP, SECD, SECD-MOD, DPIA, SVCASS, RISK, TRAC, CONF, PRIN-COMP, AIPB, ATRS, JSP936`
-
-Not every project needs all 12. UK Gov projects typically need TCOP / SECD / DPIA / SVCASS / TRAC / CONF; MOD projects add SECD-MOD / JSP936; AI-related projects add AIPB / ATRS. The dashboard surfaces gaps for the architect to decide.
+UNIVERSAL HIGH-severity types (e.g. RISK, SECD, TRAC, CONF, PRIN-COMP) are always scored. A jurisdiction's HIGH-severity types are scored only when the project **engages** that regime — i.e. has at least one artifact tagged for it — so a project targeting one jurisdiction is not penalised for missing another's artifacts. Coverage spans the core regimes (UK Gov: TCOP / DPIA / SVCASS / AIPB / ATRS; MOD: SECD-MOD / JSP936) and the community overlays (EU: RGPD / NIS2 / AIACT / DORA / CRA; FR: CNIL / SECNUM / EBIOS / ANSSI / PSSI; AT: ATDSG / ATNISG; **MY / Malaysia: PDPA / NCII / AIGE**; UAE: PDPL / IAS). The dashboard surfaces gaps per regime for the architect to decide.
 
 ### 4. Cross-Reference Density Interpretation
 

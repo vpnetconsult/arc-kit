@@ -28,7 +28,7 @@ The hook scans every working project and computes:
 |---|---|
 | **Project Comparison** | One row per project: artifact count, cross-reference count, density, compliance readiness |
 | **Coverage by Category** | Per-project matrix of how many doc types are present in each category (Discovery, Planning, Architecture, Governance, Compliance, …) |
-| **Compliance Readiness** | Per-project list of which HIGH-severity doc types are present and which are missing |
+| **Compliance Readiness** | Per-project, per-regime list of which HIGH-severity doc types are present and which are missing (UNIVERSAL always scored; a jurisdiction row appears only for regimes the project engages) |
 | **Cross-Reference Density** | Edges per artifact — a proxy for traceability strength |
 
 The hook delivers this as a structured pre-processor block (`## Graph Report Pre-processor Complete (hook)`).
@@ -60,8 +60,8 @@ PROJECT COMPARISON
 COVERAGE BY CATEGORY
    <render the category matrix>
 
-COMPLIANCE READINESS (HIGH-severity doc types)
-   <render the per-project breakdown>
+COMPLIANCE READINESS (HIGH-severity doc types, scored per-regime)
+   <render the per-project, per-regime breakdown from the hook — one row per engaged regime plus Universal>
 
 DENSITY INTERPRETATION
    <render the legend>
@@ -83,7 +83,7 @@ No file is written. The output is the deliverable.
 
 ## Notes
 
-- **Compliance readiness** counts the presence of these 12 HIGH-severity doc types: TCOP, SECD, SECD-MOD, DPIA, SVCASS, RISK, TRAC, CONF, PRIN-COMP, AIPB, ATRS, JSP936. Not all are required for every project — UK Gov projects need more of them than internal-only ones — but the dashboard surfaces gaps so the architect can decide.
+- **Compliance readiness** is scored **per regime**, sourced from the single source of truth in `arckit-claude/config/doc-types.mjs` (the `severity: 'HIGH'` flag), never a hard-coded list. UNIVERSAL HIGH-severity types (e.g. RISK, SECD, TRAC, CONF, PRIN-COMP) are always scored. A jurisdiction's HIGH-severity types are scored only when the project engages that regime — i.e. has at least one artifact tagged for it — so a project targeting one jurisdiction is not penalised for missing another's artifacts. This covers the core regimes (UK Gov: TCOP/DPIA/SVCASS/AIPB/ATRS; MOD: SECD-MOD/JSP936) **and** the community overlays (EU: RGPD/NIS2/AIACT/DORA/CRA; FR: CNIL/SECNUM/EBIOS/ANSSI/PSSI; AT: ATDSG/ATNISG; **MY (Malaysia): PDPA/NCII/AIGE**; UAE: PDPL/IAS). The hook surfaces gaps per regime so the architect can decide.
 - **Density** is `edges / nodes` per project. Higher density means better-connected artifacts. The legend in the hook output gives interpretation guidance.
 - For a single-project repo the comparison table has one row — the report is still useful for category coverage and compliance readiness in that case.
 - `000-global` (architecture principles) is excluded from the per-project rows but principles still inform the artifacts via cross-references in working projects.

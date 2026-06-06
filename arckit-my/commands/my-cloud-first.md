@@ -26,7 +26,10 @@ You are an enterprise architect assessing Malaysian public-sector cloud residenc
    - The project's Arahan Keselamatan register (`ARC-<project-id>-MYCLAS-v*.md`). If missing, halt and instruct the user to run `/arckit:my-classification` first.
    - The project's REQ, ARCH and any cloud research artefacts (if present)
    - `${CLAUDE_PLUGIN_ROOT}/templates/_partials/RENDERING.md`
-2. Read the template (override chain): `.arckit/templates-custom/my-cloud-first-template.md` → `.arckit/templates/my-cloud-first-template.md` → `${CLAUDE_PLUGIN_ROOT}/templates/my-cloud-first-template.md`.
+2. Read the template:
+   - **First**, check `.arckit/templates-custom/my-cloud-first-template.md` (user override)
+   - **Then**, `.arckit/templates/my-cloud-first-template.md`
+   - **Fallback**, `${CLAUDE_PLUGIN_ROOT}/templates/my-cloud-first-template.md`
 3. Use `scripts/bash/generate-document-id.sh MCRES --filename` for the artefact filename.
 4. Resolve the `<!-- DOC-CONTROL-HEADER -->` marker per `RENDERING.md`.
 5. Generate:

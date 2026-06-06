@@ -21,7 +21,7 @@ Recipe: `my-federal`.
 
 ## Requires arckit core plugin
 
-```
+```text
 /plugin marketplace add tractorjuice/arc-kit
 /plugin install arckit
 /plugin install arckit-my

@@ -20,18 +20,22 @@
 ## Conformance Matrix
 
 ### Business
+
 | Standard element mapped to | Conformant? | Gap | Remediation |
 |---|---|---|---|
 
 ### Data
+
 | Standard element mapped to | Conformant? | Gap | Remediation |
 |---|---|---|---|
 
 ### Application
+
 | Standard element mapped to | Conformant? | Gap | Remediation |
 |---|---|---|---|
 
 ### Technology
+
 | Standard element mapped to | Conformant? | Gap | Remediation |
 |---|---|---|---|
 

@@ -320,6 +320,22 @@ Only include these known artifact types. Match by type code pattern `ARC-{PID}-{
 | | NPRA | `ARC-*-NPRA-*.md` | UAE National Priorities Alignment Statement |
 | **Procurement (Community-contributed — UAE Federal Overlay)** | | | |
 | | FPRO | `ARC-*-FPRO-*.md` | UAE Federal Procurement Strategy |
+| **Compliance (Community-contributed — Malaysia Federal Overlay)** | | | |
+| | PDPA | `ARC-*-PDPA-*.md` | Malaysia PDPA Compliance Assessment |
+| | NCII | `ARC-*-NCII-*.md` | NACSA NCII Statement of Applicability |
+| | AIGE | `ARC-*-AIGE-*.md` | Malaysia AI Governance & Ethics Assessment |
+| **Architecture (Community-contributed — Malaysia Federal Overlay)** | | | |
+| | MCRES | `ARC-*-MCRES-*.md` | MyGovCloud / Cloud First Residency Assessment |
+| | MYDID | `ARC-*-MYDID-*.md` | MyDigital ID Integration Design |
+| **Governance (Community-contributed — Malaysia Federal Overlay)** | | | |
+| | MYDIG | `ARC-*-MYDIG-*.md` | MyDIGITAL National Priorities Alignment |
+| | MYCLAS | `ARC-*-MYCLAS-*.md` | Arahan Keselamatan Data Classification Register |
+| | MGDX | `ARC-*-MGDX-*.md` | MyGDX Government Data-Sharing Agreement |
+| | MYREC | `ARC-*-MYREC-*.md` | Malaysia Digital Records Plan |
+| | MGEA | `ARC-*-MGEA-*.md` | MyGovEA Alignment |
+| | MYDSS | `ARC-*-MYDSS-*.md` | Rakyat-Centric Digital Service Review |
+| **Procurement (Community-contributed — Malaysia Federal Overlay)** | | | |
+| | EPRO | `ARC-*-EPRO-*.md` | ePerolehan Procurement Strategy |
 | **Compliance (Community-contributed — Canada Federal Overlay)** | | | |
 | | FITAA | `ARC-*-FITAA-*.md` | Canada FITAA Compliance Assessment |
 | | PIA | `ARC-*-PIA-*.md` | Canada Privacy Impact Assessment |

@@ -49,6 +49,7 @@ import {
   ESSENTIAL_TYPES,
   CONTEXTUAL_TYPES,
   STALE_THRESHOLD_DAYS,
+  computeRegimeReadiness,
 } from './graph-rollups.mjs';
 
 // ── Recipe table ───────────────────────────────────────────────────────────
@@ -351,32 +352,12 @@ function formatGraphReport(graph) {
       }
     }
 
-    // Compliance readiness — scored per-regime so projects targeting non-UK
-    // jurisdictions are not penalised for missing UK Gov / MOD artifacts.
-    // A project is considered "engaged" with a regime when any of its artifacts
-    // (HIGH-severity or otherwise) carry that regime tag in DOC_TYPES.
-    const engagedRegimes = new Set();
-    for (const t of presentTypes) {
-      const r = DOC_TYPES[t]?.regime;
-      if (r) engagedRegimes.add(r);
-    }
-
-    const readiness = {};
-    // UNIVERSAL is always scored — these types apply regardless of jurisdiction.
-    for (const bucket of ['UNIVERSAL', ...REGIMES]) {
-      if (bucket !== 'UNIVERSAL' && !engagedRegimes.has(bucket)) continue;
-      const types = HIGH_SEVERITY_BY_REGIME[bucket] || [];
-      if (types.length === 0) continue;
-      const present = types.filter(t => presentTypes.has(t));
-      const missing = types.filter(t => !presentTypes.has(t));
-      const pct = Math.round((present.length / types.length) * 100);
-      readiness[bucket] = { present, missing, pct, total: types.length };
-    }
-
-    // Headline: UNIVERSAL pct (regime-agnostic governance hygiene).
-    const headlinePct = readiness.UNIVERSAL?.pct ?? 0;
-    const headlinePresent = readiness.UNIVERSAL?.present.length ?? 0;
-    const headlineTotal = readiness.UNIVERSAL?.total ?? 0;
+    // Compliance readiness — scored per-regime (shared with graph-rollups via
+    // computeRegimeReadiness) so projects targeting non-UK jurisdictions are
+    // not penalised for missing UK Gov / MOD artifacts. A project is "engaged"
+    // with a regime when any of its artifacts carry that regime tag in DOC_TYPES.
+    const { readiness, engagedRegimes, headlinePct, headlinePresent, headlineTotal } =
+      computeRegimeReadiness(presentTypes);
 
     rows.push({
       project: projectName,
@@ -385,7 +366,7 @@ function formatGraphReport(graph) {
       density,
       presentByCategory,
       readiness,
-      engagedRegimes: [...engagedRegimes],
+      engagedRegimes,
       headlinePct,
       headlinePresent,
       headlineTotal,

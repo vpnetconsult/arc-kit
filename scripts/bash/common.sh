@@ -115,8 +115,12 @@ check_git() {
 
 # Slugify a string (convert to kebab-case, preserving accented characters)
 slugify() {
-    local lower="${1,,}"
-    echo "$lower" | sed 's/[^[:alnum:]]\+/-/g' | sed 's/^-\|-$//g'
+    # Portable: avoid bash-4 ${1,,} and GNU-only sed \+ / \| (macOS ships
+    # bash 3.2 + BSD sed). \{1,\} is POSIX BRE; split the trim into two subs.
+    printf '%s' "$1" \
+        | tr '[:upper:]' '[:lower:]' \
+        | sed 's/[^[:alnum:]]\{1,\}/-/g' \
+        | sed 's/^-//; s/-$//'
 }
 
 # ============================================================================
@@ -303,7 +307,7 @@ require_dir() {
 json_escape() {
     local string="$1"
     # Escape backslashes, quotes, and newlines
-    echo "$string" | sed 's/\\/\\\\/g' | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g'
+    echo "$string" | sed 's/\\/\\\\/g' | sed 's/"/\\"/g' | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n/\\n/g'
 }
 
 # Output JSON array from bash array

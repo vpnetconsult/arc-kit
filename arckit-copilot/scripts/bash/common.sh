@@ -115,7 +115,7 @@ check_git() {
 
 # Slugify a string (convert to kebab-case)
 slugify() {
-    echo "$1" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\+/-/g' | sed 's/^-\|-$//g'
+    echo "$1" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\{1,\}/-/g' | sed 's/^-//; s/-$//'
 }
 
 # ============================================================================
@@ -302,7 +302,7 @@ require_dir() {
 json_escape() {
     local string="$1"
     # Escape backslashes, quotes, and newlines
-    echo "$string" | sed 's/\\/\\\\/g' | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g'
+    echo "$string" | sed 's/\\/\\\\/g' | sed 's/"/\\"/g' | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n/\\n/g'
 }
 
 # Output JSON array from bash array
